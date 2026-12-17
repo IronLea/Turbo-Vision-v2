@@ -238,7 +238,7 @@ public:
 
 private:
 
-    int loc( int ) noexcept;
+    uint loc( int ) noexcept;
     int mask( int ) noexcept;
 
     static int _NEAR masks[8];
@@ -272,9 +272,9 @@ inline int operator != ( const TCommandSet& tc1, const TCommandSet& tc2 ) noexce
     return !operator == ( tc1, tc2 );
 }
 
-inline int TCommandSet::loc( int cmd ) noexcept
+inline uint TCommandSet::loc( int cmd ) noexcept
 {
-    return cmd / 8;
+    return (uint) cmd / 8;
 }
 
 inline int TCommandSet::mask( int cmd ) noexcept
@@ -293,7 +293,7 @@ class TPalette
 public:
 
     TPalette( const char *, ushort ) noexcept;
-#ifndef __BORLANDC__
+#if !defined( __BORLANDC__ )
     TPalette( const TColorAttr *, ushort ) noexcept;
     template <size_t N>
     TPalette( const TColorAttr (&array) [N] ) noexcept :
@@ -308,6 +308,9 @@ public:
 
     TColorAttr& operator[]( int ) const noexcept;
 
+    // For regular views, this contains 1-based indices into the owner's
+    // palette (TColorAttr is only used to store numeric values).
+    // For TApplication, this contains actual color attributes.
     TColorAttr *data;
 
 };

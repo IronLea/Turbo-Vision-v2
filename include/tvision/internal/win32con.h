@@ -12,6 +12,7 @@ namespace tvision
 
 bool getWin32Key(const KEY_EVENT_RECORD &, TEvent &, InputState &) noexcept;
 void getWin32Mouse(const MOUSE_EVENT_RECORD &, TEvent &, InputState &) noexcept;
+void regenerateMissingScanCodeFromVirtualKeyCode(KEY_EVENT_RECORD &) noexcept;
 
 #ifdef _WIN32
 
@@ -76,17 +77,19 @@ public:
 
     // The lifetime of 'con' must exceed that of 'this'.
     Win32Display(ConsoleCtl &con, bool isLegacyConsole) noexcept;
-    ~Win32Display();
 
 private:
 
     ConsoleCtl &con;
+    bool isLegacyConsole;
 
     TPoint size {};
     CONSOLE_FONT_INFO lastFontInfo {};
 
-    AnsiScreenWriter *ansiScreenWriter {nullptr};
+    // Only used when 'isLegacyConsole == false'.
+    AnsiScreenWriter ansiScreenWriter;
 
+    // Only used when 'isLegacyConsole == true'.
     TPoint caretPos {-1, -1};
     uchar lastAttr {'\x00'};
     std::vector<char> buf;
